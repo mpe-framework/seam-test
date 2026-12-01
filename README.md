@@ -48,6 +48,7 @@ Either outcome is useful. A slope that survives the size check would show that f
 | --- | --- | --- |
 | README.md | The question, arrangement and answer; how to run | This file |
 | PREREG.md | Fit measure, thresholds, analysis plan and sample size, committed before any trial | Draft, awaiting approval |
+| COMPUTE_PLAN.md | Which machine runs which step; cheap arms first, the 32B check only if the 8B core warrants it | Planning note |
 | configs/model.yaml | Model, layer, strength, seeds | Not written |
 | data/concepts.json | The 20 concepts, their topic pairs and concreteness ratings | Not written |
 | data/passages.jsonl | 40 target sentences in their passages, plus held-out calibration and gate material | Not written |
@@ -64,7 +65,7 @@ Either outcome is useful. A slope that survives the size check would show that f
 
 ## VI. How to Run
 
-Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed: materials and human ratings, then concept vectors and fit scores, then fit validation, then calibration on held-out material, then the gate, then the power simulation, which takes its baseline rates from the gate, then the main test. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. Commands will be written here when the scripts exist.
+Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed: materials and human ratings, then concept vectors and fit scores, then fit validation, then calibration on held-out material, then the gate, then the power simulation, which takes its baseline rates from the gate, then the main test. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. COMPUTE_PLAN.md sets which machine runs which step and the order of spending. Commands will be written here when the scripts exist.
 
 ## VII. What This Is Not
 

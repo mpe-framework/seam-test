@@ -85,6 +85,10 @@ The design is section VIII of *The Readout Is the Question* (V4, draft, revised 
 
 Everything is public. If it is useful, take it. If it is wrong, show me where.
 
+## IX. License
+
+Code is under the MIT License, in `LICENSE`. Everything else, the writing, the materials, the ratings and the results, is under Creative Commons Attribution 4.0 International, in `LICENSE-docs`. Copy it, run it, change it. Credit the source.
+
 *The page stays the same. Only the pairing moves. The measurement has not been run.*
 
 *Troy Teno | December 2026*

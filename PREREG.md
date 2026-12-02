@@ -256,6 +256,7 @@ After approval, any change to this document is made by dated amendment in a new 
 | Arm B control questions | 10 |
 | Shams per passage per repeat: one, as in the essay, or more. With R ≤ 10, one gives at most 10 sham samples per passage | 8 |
 | Verify the Gurnee et al. link | References |
+| Safety margin on R. The provisional simulation's Wald intervals ran slightly liberal at R = 2 (false positives 0.066 against 0.05). Decide whether the binding run adds a margin, such as R + 1, or checks coverage with profile intervals | 8 |
 
 ## What This Does Not Establish
 

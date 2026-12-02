@@ -1,0 +1,16 @@
+inputs: standin (standin)
+master_seed: 20261201
+datasets_per_cell: 1000
+R_range: 1..10
+shams_per_passage_per_repeat: 1
+p_injected: 0.250
+p_sham: 0.100
+sd_concept: 0.50
+sd_sentence: 0.50
+sd_pairing: 0.50
+sesoi_logodds: 0.2231
+target: 0.80
+between_concept_share_of_fit_variance: 0.392
+cores: 4
+minutes: 34.7
+chosen_R: 2

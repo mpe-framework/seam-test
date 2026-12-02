@@ -39,7 +39,7 @@ suppressPackageStartupMessages({
 
 # ---------------------------------------------------------------- arguments
 args <- commandArgs(trailingOnly = TRUE)
-opt <- list(inputs = "standin", reps = 1000L, rmax = 10L, full = 0L,
+opt <- list(inputs = "standin", reps = 1000L, rmax = 10L, full = 0L, psock = 0L,
             shams = 1L, cores = detectCores(),
             seed = 20261201L, out = "results")
 i <- 1
@@ -125,7 +125,9 @@ b_sham <- qlogis(inp$p_sham)
 
 # ---------------------------------------------------------------- one dataset
 simulate_fit <- function(R, beta, rep_id) {
-  # Seed depends only on (R, beta, rep), never on scheduling
+  # Seed depends only on (R, beta, rep), never on scheduling. RNGkind is set here too,
+  # because worker processes on Windows do not inherit it from the main process.
+  RNGkind("L'Ecuyer-CMRG", "Inversion", "Rejection")
   set.seed(opt$seed + 1e6 * R + 1e5 * (beta != 0) + rep_id)
   a <- rnorm(N_CONCEPT, 0, SD_CONCEPT)
   u <- rnorm(N_SENT, 0, inp$sd_sentence)
@@ -165,12 +167,27 @@ summarise <- function(res, R) {
              singular_fits = sum(res$singular == 1, na.rm = TRUE))
 }
 
+# Parallel map. mclapply forks, which Windows does not support, so Windows (or
+# --psock 1) uses a socket cluster instead. Seeds are per task, so both give the
+# same numbers.
+use_psock <- .Platform$OS.type == "windows" || opt$psock == 1L
+if (use_psock && opt$cores > 1L) {
+  cl <- makeCluster(opt$cores)
+  on.exit(stopCluster(cl), add = TRUE)
+  clusterEvalQ(cl, suppressPackageStartupMessages(library(lme4)))
+  clusterExport(cl, c("opt", "inp", "d", "design", "fml", "b_inj", "b_sham",
+                      "N_CONCEPT", "N_SENT", "SD_CONCEPT", "simulate_fit"))
+  pmap <- function(n, f) parLapply(cl, seq_len(n), f)
+} else {
+  pmap <- function(n, f) mclapply(seq_len(n), f, mc.cores = opt$cores)
+}
+
 t0 <- Sys.time()
 all_res <- list(); summ <- NULL; chosen <- NA
 for (R in seq_len(opt$rmax)) {
   tasks <- expand.grid(rep = seq_len(opt$reps), beta = c(-SESOI, 0))
-  r <- mclapply(seq_len(nrow(tasks)), function(j)
-    simulate_fit(R, tasks$beta[j], tasks$rep[j]), mc.cores = opt$cores)
+  if (use_psock && opt$cores > 1L) clusterExport(cl, c("R", "tasks"), envir = environment())
+  r <- pmap(nrow(tasks), function(j) simulate_fit(R, tasks$beta[j], tasks$rep[j]))
   r <- as.data.frame(do.call(rbind, r))
   r$lo <- r$est - qnorm(0.975) * r$se
   r$hi <- r$est + qnorm(0.975) * r$se

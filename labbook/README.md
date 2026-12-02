@@ -17,7 +17,7 @@ New terms are explained the first time they appear, and collected in [GLOSSARY.m
 | Entry | Step | Status |
 | --- | --- | --- |
 | [01](01_setting_up_the_repo.md) | Setting up the repository, the pre-registration and its protections | Done |
-| 02 | How many trials? The power simulation | Simulation running; entry follows |
+| [02](02_power_simulation.md) | How many trials? The power simulation | Done, provisional inputs |
 | 03 | Writing the materials: concepts, sentences, passages | Not started |
 | 04 | Fit scores: how expected is the word? | Not started |
 | 05 | The AI-rater pilot | Not started |

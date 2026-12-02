@@ -60,12 +60,21 @@ Either outcome is useful. A slope that survives the size check would show that f
 | scripts/05_detection.py | Arm B (32B only) and arm C | Not written |
 | scripts/06_ownership.py | Arm D | Not written |
 | scripts/07_controls.py | Text-edit control (required) and rotated arm (optional) | Not written |
-| scripts/08_analysis.py | Simulation, regression, slope plot, sensitivity checks | Not written |
+| scripts/08a_power_simulation.R | Sample size by simulation (PREREG section 8) | Written; provisional run on stand-in inputs |
+| scripts/08_analysis.py | Regression, slope plot, sensitivity checks | Not written |
 | results/ | Dated, sealed outputs; never overwritten | Empty |
 
 ## VI. How to Run
 
-Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed: materials and human ratings, then concept vectors and fit scores, then fit validation, then calibration on held-out material, then the gate, then the power simulation, which takes its baseline rates from the gate, then the main test. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. COMPUTE_PLAN.md sets which machine runs which step and the order of spending. Commands will be written here when the scripts exist.
+Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed: materials and human ratings, then concept vectors and fit scores, then fit validation, then calibration on held-out material, then the gate, then the power simulation, which takes its baseline rates from the gate, then the main test. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. COMPUTE_PLAN.md sets which machine runs which step and the order of spending. Commands will be written here as the scripts exist.
+
+The power simulation runs now, with stand-in inputs, on any machine with R. Tested with R 4.3.3 and lme4 1.1-35.1. From the repository root:
+
+```
+Rscript scripts/08a_power_simulation.R --inputs standin
+```
+
+It writes a dated directory under `results/` with the summary, every fit, its inputs, its configuration and the software versions used. The same seed gives the same numbers on any number of cores. The stand-in run is labelled provisional. It checks the machinery and gives a first estimate; it does not set the sample size. The binding run takes the real fit scores and gate rates with `--inputs <dir>`.
 
 ## VII. What This Is Not
 

@@ -127,14 +127,16 @@ The localization prompt is the one from Hahami et al. (2026), word for word. It 
 A mixed logistic regression, in lme4 notation:
 
 ```
-y ~ inj + inj:fit_wc + inj:concept + (1 | sentence) + (1 | pairing)
+y ~ inj + inj:fit_wc + inj:concept + (1 | sentence) + (0 + inj | pairing)
 ```
 
-`inj` is 1 for injected trials and 0 for shams. `fit_wc` is fit centred within concept and scaled by the pooled within-concept SD. `inj:concept` gives each concept its own fixed offset on injected trials, with sum-to-zero coding. Sham rows carry no concept and no fit. The sentence random intercept absorbs each passage's pull toward its own target sentence, measured on shams and subtracted. The pairing random intercept absorbs repeated samples of one pairing.
+`inj` is 1 for injected trials and 0 for shams. `fit_wc` is fit centred within concept and scaled by the pooled within-concept SD. `inj:concept` gives each concept its own fixed offset on injected trials, with sum-to-zero coding. The 19 concept columns are built by hand as `inj` times the sum-to-zero contrast, so that no software default can make them collinear with `inj`. Sham rows carry no concept and no fit. The sentence random intercept absorbs each passage's pull toward its own target sentence, measured on shams and subtracted. The pairing random intercept absorbs repeated samples of one pairing. It is written `(0 + inj | pairing)` so that it applies to injected trials only, since a sham trial has no pairing.
+
+Repeated samples of one pairing share every predictor, so the model is fitted to hits out of trials per pairing, and per sham passage. That is the same likelihood as fitting trial by trial. `scripts/08a_power_simulation.R` fits it this way.
 
 Each target sentence sits in exactly one passage, so sentence and passage are the same grouping, and one random intercept covers both. If the materials end up with more than one passage per sentence, `(1 | passage)` is added, and that change is recorded before the main test.
 
-Fitting uses R lme4 `glmer` with the bobyqa optimizer. If it fails to converge, the pairing intercept is dropped first. If it still fails, the model is fitted by penalized quasi-likelihood. The fallback used is reported.
+Fitting uses R lme4 `glmer` with the bobyqa optimizer. A singular fit, where a variance is estimated at zero, is not a failure. It is expected when repeats per pairing are few, and it is reported. If the fit fails to converge, the pairing intercept is dropped first. If it still fails, the model is fitted by penalized quasi-likelihood. The fallback used is reported.
 
 The primary estimand is the coefficient on `inj:fit_wc`, written β_fit.
 
@@ -163,13 +165,13 @@ The main test's size is the number of repeats R. One repeat is all 800 pairings 
 
 The simulation generates data from the model in section 7.2. Its inputs are fixed now. Fit values are the actual validated `fit_wc` scores from section 3, computed before any trial. The injected and sham intercepts are set from the gate-set accuracies on that model. Concept offsets are drawn from N(0, 0.5²) on the log-odds scale. Sentence and pairing intercept SDs are each 0.5, or the gate-set estimates if those are larger. β_fit is set to −0.223 for power and to 0 for precision.
 
-For each R from 1 to 10, the simulation draws 1,000 datasets, fits the primary model to each, and records two things: the share of β_fit = −0.223 datasets in which the 95% interval excludes 0, and the share of β_fit = 0 datasets in which the 95% interval lies inside (−0.223, 0.223).
+For each R from 1 to 10, the simulation draws 1,000 datasets, fits the primary model to each, and records two things: the share of β_fit = −0.223 datasets in which the 95% interval excludes 0, and the share of β_fit = 0 datasets in which the 95% interval lies inside (−0.223, 0.223). The simulation uses Wald intervals, because profiling 20,000 fits is not practical. It also records the false-positive rate, the share of β_fit = 0 datasets whose interval excludes 0, as a check that the intervals are honest. That rate should sit near 0.05.
 
-R is the smallest value at which both shares are at least 0.80. The second condition matters as much as the first. It means a null, if one comes, will be a tight null and not an empty one.
+R is the smallest value at which both shares are at least 0.80. R values are run in ascending order, and the run stops at the first that passes. That gives the same answer as running all ten. The second condition matters as much as the first. It means a null, if one comes, will be a tight null and not an empty one.
 
 The cap is R = 10, which is 8,000 injected and 400 sham trials on the primary model. If R = 10 does not meet both conditions, the main test does not run. The achievable power and precision at R = 10 are reported, and the design is revised by dated amendment.
 
-The simulation's seed is the master seed in section 11. Its code, inputs and output are committed under `results/` before the main test. The chosen R is recorded by dated amendment to this file. The 32B scale check uses the same R if compute allows. If it does not, the 32B result is labelled underpowered and reported with its achieved precision.
+The simulation's seed is the master seed in section 11. Each simulated dataset is seeded from the master seed and its own index, so the result does not depend on how many cores run it. The code is `scripts/08a_power_simulation.R`. Its inputs and output are committed under `results/` before the main test. A run with stand-in inputs, labelled provisional, checks the machinery and gives a first estimate. It does not set R. Only the run on the real fit scores and gate rates does. The chosen R is recorded by dated amendment to this file. The 32B scale check uses the same R if compute allows. If it does not, the 32B result is labelled underpowered and reported with its achieved precision.
 
 ## 9. Size Check
 

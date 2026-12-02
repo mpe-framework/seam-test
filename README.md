@@ -63,6 +63,7 @@ Either outcome is useful. A slope that survives the size check would show that f
 | scripts/08a_power_simulation.R | Sample size by simulation (PREREG section 8) | Written; provisional run on stand-in inputs |
 | scripts/08_analysis.py | Regression, slope plot, sensitivity checks | Not written |
 | results/ | Dated, sealed outputs; never overwritten | Empty |
+| labbook/ | Step-by-step walkthroughs: what was done, the command, the code explained, what came out; plus a glossary | Started |
 
 ## VI. How to Run
 

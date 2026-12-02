@@ -66,7 +66,7 @@ Either outcome is useful. A slope that survives the size check would show that f
 
 ## VI. How to Run
 
-Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed: materials and human ratings, then concept vectors and fit scores, then fit validation, then calibration on held-out material, then the gate, then the power simulation, which takes its baseline rates from the gate, then the main test. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. COMPUTE_PLAN.md sets which machine runs which step and the order of spending. Commands will be written here as the scripts exist.
+Nothing runs yet. The order, once PREREG.md is approved and committed, is fixed in its section 0. Materials come first, then fit scores, then a pilot of the rating survey with AI raters. Calibration and the gate run next, on held-out material. If the gate fails, the study stops before any money is spent on human ratings. If it passes, human ratings validate the fit measure in two stages, the power simulation sets the sample size, and the main test runs. Each step writes a dated directory under `results/` and never overwrites an earlier one. Hardware target: one GPU for the 8B work, hours rather than days; one 80 GB card for the 32B check. COMPUTE_PLAN.md sets which machine runs which step and the order of spending. Commands will be written here as the scripts exist.
 
 The power simulation runs now, with stand-in inputs, on any machine with R. Tested with R 4.3.3 and lme4 1.1-35.1. From the repository root:
 

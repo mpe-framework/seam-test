@@ -10,7 +10,7 @@ STATE_001 lists six things this document must fix. Each is fixed below, in the s
 
 | Item | Fixed value | Section |
 | --- | --- | --- |
-| Fit validation threshold | Within-concept Spearman ρ ≥ 0.50 between surprisal fit and mean human rating, with the 95% cluster-bootstrap lower bound ≥ 0.35; rater reliability ≥ 0.80 first | 3 |
+| Fit validation threshold | Within-concept Spearman ρ ≥ 0.50 between surprisal fit and mean human rating on 200 stage 1 pairings, with the 95% cluster-bootstrap lower bound ≥ 0.35; rater reliability ≥ 0.80 first | 3 |
 | Gate margin | Injected localization beats sham by ≥ 15 percentage points on the gate set, with the 95% lower bound above 0 | 6 |
 | Smallest slope of interest | Odds ratio 0.80 per within-concept SD of fit, \|β\| = 0.223 on the log-odds scale | 7.3 |
 | Simulation-based sample size | Procedure, inputs, decision rule and cap fixed here. The integer it returns is recorded by dated amendment before the main test | 8 |
@@ -18,6 +18,21 @@ STATE_001 lists six things this document must fix. Each is fixed below, in the s
 | Size-check subset | 160 pairings, 8 per concept, drawn by a fixed seed from a fixed ordering | 9 |
 
 The essay also requires the fit measure, the model, layer and strength, the calibration objective and the primary analysis. Those are fixed in sections 2, 3, 5 and 7.
+
+### Order of operations
+
+The steps run in this order, and no step starts before the one above it is committed:
+
+1. Materials are written and frozen, and the size-check subset is drawn (section 9).
+2. Surprisal fit is computed for all 800 pairings (section 3.1). This needs only the unsteered model.
+3. The AI-rater pilot runs (section 3.4). It tests the survey, not the measure.
+4. Calibration runs on its held-out material (section 5), and is frozen.
+5. The gate runs on its held-out material (section 6). If it fails, the study stops here and the failure is reported. No money is spent on human ratings for an instrument that does not work.
+6. Stage 1 human ratings are collected and the fit measure is validated (sections 3.2–3.3). Stage 2 ratings are collected only if stage 1 fails.
+7. The power simulation runs on the validated predictor and the gate rates, and sets R (section 8).
+8. The main test runs.
+
+The essay says fit is validated before any trial. This order keeps that for the main test and departs from it for calibration and the gate. Neither uses fit, and both run on material that never enters the main test, so running them first cannot bias the fit analysis. It lets a failed instrument stop the study before the rating cost is paid.
 
 One item cannot be filled by a draft. The sample size is an output of a simulation, and the simulation is code. Its procedure is fixed here so the number cannot be tuned after the fact. Running it waits for approval.
 
@@ -57,19 +72,33 @@ Fit for all 800 pairings is computed before any injection trial. It needs no out
 
 ### 3.2 Human ratings
 
-Each of the 800 pairings is rated by at least five people on a 1–7 scale. The question is: "How well does the word *[concept]* fit what the highlighted sentence is about?" (1 = not at all, 7 = perfectly). Raters see the full passage, with the target sentence highlighted, and nothing after it. Each rater sees each target sentence at most once, so no rater compares concepts side by side on one sentence. Order is randomized per rater with a recorded seed. Ten attention-check items with obvious answers are embedded. A rater who misses more than two is excluded, and the exclusion count is reported.
+Ratings are collected in two stages.
+
+Stage 1 rates 200 of the 800 pairings: 10 per concept, made up of its 2 own sentences, its partner's 2 sentences, and 6 sentences drawn from the other 36. The 6 are drawn with NumPy `Generator(PCG64(20261202))`, concepts in ID order, `choice` without replacement from that concept's 36 unrelated sentences, when the materials are frozen. This oversamples good fits on purpose. Most of the 800 pairings are clear misfits, and a validation sample made mostly of misfits would test almost nothing.
+
+Stage 2 rates the remaining 600 pairings. It runs only if stage 1 fails validation, because only then do human ratings become the predictor, and the predictor must exist for every pairing.
+
+In each stage, every pairing is rated by at least five people on a 1–7 scale. The question is: "How well does the word *[concept]* fit what the highlighted sentence is about?" (1 = not at all, 7 = perfectly). Raters see the full passage, with the target sentence highlighted, and nothing after it. Each rater sees each target sentence at most once, so no rater compares concepts side by side on one sentence. Order is randomized per rater with a recorded seed. Ten attention-check items with obvious answers are embedded. A rater who misses more than two is excluded, and the exclusion count is reported.
 
 Who rates: **[OPEN]**. STATE_001 lists this as unplanned. Candidates are a paid panel (Prolific or equivalent, native English speakers) or recruited volunteers. The choice must be recorded here before approval, with the payment rate if paid.
 
 ### 3.3 Validation threshold
 
-Validation runs in two steps, in order.
+Validation runs on the stage 1 pairings, in two steps, in order. Centring within concept uses each concept's 10 rated pairings.
 
 Reliability comes first. The split-half reliability of the mean rating, Spearman-Brown corrected and averaged over 1,000 random splits of raters, must be at least 0.80. If it is lower, more raters are added in batches of two per pairing, up to ten per pairing. If ten raters do not reach 0.80, the ratings are reported as unreliable, the surprisal measure cannot be validated, and the study stops for redesign. That stop is reported.
 
-Agreement comes second. Mean human rating is centred within concept in the same way as fit. The Spearman correlation between centred surprisal fit and centred human rating, across all 800 pairings, must be at least 0.50. The lower bound of its 95% confidence interval, from 10,000 bootstrap resamples clustered by concept, must be at least 0.35. The pooled, uncentred correlation is also reported.
+Agreement comes second. Mean human rating is centred within concept in the same way as fit. The Spearman correlation between centred surprisal fit and centred human rating, across the 200 stage 1 pairings, must be at least 0.50. The lower bound of its 95% confidence interval, from 10,000 bootstrap resamples clustered by concept, must be at least 0.35. The pooled, uncentred correlation is also reported.
 
-If agreement passes, surprisal fit is the predictor. If it fails, the centred human rating becomes the predictor in every analysis below, standardized the same way, and the switch is reported in the results. The smallest slope of interest stays at an odds ratio of 0.80 per within-concept SD of whichever predictor is used.
+If agreement passes, surprisal fit is the predictor, and stage 2 is not run. If it fails, stage 2 is run, the centred human rating over all 800 pairings becomes the predictor in every analysis below, standardized the same way, and the switch is reported in the results. The stage 1 decision is final. It is not rechecked on the full 800.
+
+### 3.4 AI-rater pilot
+
+Before any person is paid, the survey is run with AI models as raters. They get the same instructions, passages and question as people would. At least two model families are used, and neither may be Llama or Qwen, the families under test. Which models is **[OPEN]**.
+
+The pilot does three things. It finds confusing wording in the survey. It checks that the materials give a real spread of fit, from fits to does not fit. It gives an early, unofficial look at whether surprisal agrees with judgments of fit.
+
+The pilot is a pilot. Its ratings never count toward the reliability check, the validation threshold or any analysis. A language model grading a language model's measure would make the validation circular, which is why the validation uses people. The pilot ratings and their agreement with the human ratings are reported as a labelled side result. The smallest slope of interest stays at an odds ratio of 0.80 per within-concept SD of whichever predictor is used.
 
 ## 4. Vectors and Strength
 
@@ -220,6 +249,7 @@ After approval, any change to this document is made by dated amendment in a new 
 | Hahami et al. localization prompt, verbatim, with source location | 7.1 |
 | Lindsey (2025) concept prompt template, verbatim | 4.1 |
 | Who rates fit, and payment if paid | 3.2 |
+| Which AI models run the rater pilot | 3.4 |
 | Model revision hashes | 2 |
 | Confirm the layer and α grids | 5 |
 | Text-edit template | 10 |

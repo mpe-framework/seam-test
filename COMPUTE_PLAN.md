@@ -42,7 +42,7 @@ The third stage is the remaining 8B arms, C, D and optionally E, still on Colab 
 
 The fourth stage is the 32B check on a rented card. It runs only if the 8B core passes its gate and gives a result worth checking at scale. A positive slope, a tight null and an inconclusive result each count. The point of the 32B arm is to ask whether the 8B answer holds at scale, not to rescue it.
 
-The human fit ratings are the one real cost before the 8B core can be analysed. They come from a paid panel or volunteers, and that decision is still open in PREREG.md.
+The human fit ratings are the one real cost before the main test. They are paid for only after the gate passes, and in two stages: 200 pairings first, and the other 600 only if surprisal fails validation on those 200. Who rates is still open in PREREG.md. A survey-panel estimate for stage 1 is tens of dollars, not hundreds. Check current pricing.
 
 ## V. Funding
 
